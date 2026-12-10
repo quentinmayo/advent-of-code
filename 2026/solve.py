@@ -6,7 +6,7 @@ from pathlib import Path
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("day", type=int, choices=range(1, 8))
+    parser.add_argument("day", type=int, choices=range(1, 11))
     parser.add_argument("input", nargs="?", type=Path)
     parser.add_argument("--part", type=int, choices=(1, 2), help="run only this part")
     args = parser.parse_args()

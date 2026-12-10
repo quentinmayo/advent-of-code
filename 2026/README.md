@@ -13,6 +13,9 @@ Each day has a Python module with a function for each part. From the `2026/` dir
 | [5 · Rhythmic Factory](#day-5--rhythmic-factory) | 19096 | 40829482 |
 | [6 · Obscured Airfield](#day-6--obscured-airfield) | 1313 | `46,56` |
 | [7 · Lava Flows](#day-7--lava-flows) | `14260,19169` | `14150,13947` |
+| [8 · Word Pass](#day-8--word-pass) | `tpnvcjwbjtbvcjtp` | `vbtjwbpnjcjwbpnv` |
+| [9 · Peaceful Parlor](#day-9--peaceful-parlor) | 7984704548 | 8771038389 |
+| [10 · Icy Expanse](#day-10--icy-expanse) | 57388498944 | 1097652175 |
 
 ## Day 1 · Dusty Shed
 
@@ -57,3 +60,21 @@ For Part 1, trace the locations needed for `SHOVEL`. An absolute clue gives a co
 Part 2 asks for the location named `X`. Some points appear in multiple clues, and the personal input reaches a point where reading one clue at a time, even backward, reveals nothing further. Treat each clue as an equation. For example, “M is between A and B” gives `2M - A - B = 0`. An offset from A to B gives `B - A = offset`. Both axes have the same coefficients, so the Python solver eliminates variables for both parts with the same arithmetic, keeping a pair of right-hand-side values.
 
 For a small worked example, suppose `M = (10, 8)` is the midpoint of `A` and `X`, and `X - A = (4, 2)`. The midpoint gives `A + X = (20, 16)`. Add the offset equation to cancel `A`, leaving `2X = (24, 18)`, so **X is at 12,9**. The solver performs this cancellation across all clues, eliminating the requested location last. Python's `Fraction` keeps every division exact. [Puzzle](https://adventofcode.com/2026/day/7) · [Python](day07.py)
+
+## Day 8 · Word Pass
+
+Each step appends a reversed slice of the existing string. To find one password letter, trace its position back to the letter it copied. With seed `abcde`, step 2 appends `cb`. The eighth character is the second letter of that new block, so it comes from the second character of the seed, `b`.
+
+After `k` steps, the appended blocks contain `k(k+1)/2` letters. For each requested position, an integer square root finds the block containing it. If that block was written by step `n`, its first letter came from original position `2n−1` (counting from one). Each step to the right in the block moves one position left in the source. Repeat until the position lies in the seed. Part 2 shifts the start by 100 trillion. The same lookup handles it without storing the intervening letters. In the worked puzzle example, the two passwords are `dceacbed` and `edebcaac`. [Puzzle](https://adventofcode.com/2026/day/8) · [Python](day08.py)
+
+## Day 9 · Peaceful Parlor
+
+For Part 1, give each damaged tile six possible trace shapes. At every shared edge, the two neighboring tiles must agree about whether a wire crosses it. For example, at the board's top-left corner the only available directions are right and down, which forces an `F`. Each time a tile loses a possibility, revisit its neighbors. Once no more shapes can be ruled out, sum the print times of the known tiles, multiplying each base time by `1 + row + 1000 × column` using zero-based coordinates. The first example totals **290521** microseconds.
+
+Part 2 adds a constraint that can rule out shapes even when their neighbors agree. Follow the connections present in every remaining possibility to identify the paths already forced on the board. If a proposed shape joins the ends of one such path, it closes a loop. Reject it whenever any trace would be left outside. Alternate this check with the neighbor checks. For the puzzle boards, these deductions settle every tile. The solver checks that the result is one connected circuit. The first example's completed board takes **662985** microseconds to print. [Puzzle](https://adventofcode.com/2026/day/9) · [Python](day09.py)
+
+## Day 10 · Icy Expanse
+
+Each robot has its own walled-off room. For Part 1, run breadth-first search from each shelter to find the fewest steps from every cell in its room. Individual commands move one robot at a time, so the minimum for the region is the sum of the robots' starting distances. In the first example those distances are 8, 8, and 12, giving **28** commands.
+
+For Part 2, a command moves every robot that can follow it. Store all their positions together as one search state. Each of the four commands produces a possible next state. A wall keeps a robot in place, and a robot can leave a shelter on a later command. Use A* search with the largest remaining individual distance as the lower bound. If any robot still needs eight moves alone, the group needs at least eight broadcasts. The first all-sheltered state removed from the queue therefore gives the minimum. The three example regions need 21, 16, and 34 broadcasts, giving a product of **11424**. [Puzzle](https://adventofcode.com/2026/day/10) · [Python](day10.py)
